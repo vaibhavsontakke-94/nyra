@@ -6,6 +6,7 @@ import {
   FileText,
   FolderClosed,
   Image as ImageIcon,
+  Loader2,
   Mic,
   Paperclip,
   Plus,
@@ -29,9 +30,8 @@ const plusItems: { kind: UploadKind; label: string; hint: string; icon: typeof F
 ]
 
 export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatInputProps) {
-  const [value, setValue] = useState('')
-  const [attachments, setAttachments] = useState<ChatAttachment[]>([])
   const [plusOpen, setPlusOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const plusRef = useRef<HTMLDivElement>(null)
@@ -77,10 +77,12 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
 
   const send = () => {
     const content = value.trim()
-    if (!content && !attachments.length) return
-    onSend(content, attachments)
+    if ((!content && !attachments.length) || busy) return
+    onSend(content || 'Attached file', attachments)
     setValue('')
     setAttachments([])
+    setBusy(true)
+    window.setTimeout(() => setBusy(false), 700)
   }
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
@@ -95,10 +97,10 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
     }
   }
 
-  const canSend = Boolean(value.trim() || attachments.length)
+  const canSend = Boolean(value.trim() || attachments.length) && !busy
 
   return (
-    <div className="composer">
+    <div className={`composer ${busy ? 'is-busy' : ''}`}>
       {attachments.length ? (
         <div className="composer-attachments">
           {attachments.map((attachment) => (
@@ -117,80 +119,84 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
           ))}
         </div>
       ) : null}
+    </div>
 
-      <div className="composer-row">
-        <div className="composer-left" ref={plusRef}>
-          <button
-            type="button"
-            className={`composer-icon ${plusOpen ? 'is-active' : ''}`.trim()}
-            aria-label="Add content"
-            aria-expanded={plusOpen}
-            onClick={() => setPlusOpen((current) => !current)}
-          >
-            {plusOpen ? <X size={18} /> : <Plus size={19} />}
-          </button>
-          <button
-            type="button"
-            className="composer-icon"
-            aria-label="Attach a file"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Paperclip size={17} />
-          </button>
-          {plusOpen ? (
-            <div className="plus-popup" role="menu">
-              <span className="plus-popup-title">Add to this chat</span>
-              {plusItems.map((item) => (
-                <button
-                  key={item.kind}
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setPlusOpen(false)
-                    onOpenUpload(item.kind)
-                  }}
-                >
-                  <span className="plus-popup-icon"><item.icon size={16} /></span>
-                  <span className="plus-popup-copy"><strong>{item.label}</strong><small>{item.hint}</small></span>
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </div>
-
-        <textarea
-          ref={textareaRef}
-          className="composer-textarea"
-          value={value}
-          rows={1}
-          placeholder="Message Nyra..."
-          aria-label="Message Nyra"
-          onChange={(event) => setValue(event.target.value)}
-          onKeyDown={handleKeyDown}
-        />
-
-        <div className="composer-right">
-          <button
-            type="button"
-            className="composer-icon"
-            aria-label="Voice input unavailable"
-            disabled
-          >
-            <Mic size={17} />
-          </button>
-          <button
-            type="button"
-            className="send-btn"
-            aria-label="Send message"
-            disabled={!canSend}
-            onClick={send}
-          >
-            <ArrowUp size={18} />
-          </button>
-        </div>
+    <div className="composer-row">
+      <div className="composer-left" ref={plusRef}>
+        <button
+          type="button"
+          className={`composer-icon ${plusOpen ? 'is-active' : ''}`.trim()}
+          aria-label="Add content"
+          aria-expanded={plusOpen}
+          data-tooltip="Add content"
+          onClick={() => setPlusOpen((current) => !current)}
+        >
+          {plusOpen ? <X size={18} /> : <Plus size={19} />}
+        </button>
+        <button
+          type="button"
+          className="composer-icon"
+          aria-label="Attach a file"
+          data-tooltip="Attach a file"
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <Paperclip size={17} />
+        </button>
+        {plusOpen ? (
+          <div className="plus-popup" role="menu">
+            <span className="plus-popup-title">Add to this chat</span>
+            {plusItems.map((item) => (
+              <button
+                key={item.kind}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setPlusOpen(false)
+                  onOpenUpload(item.kind)
+                }}
+              >
+                <span className="plus-popup-icon"><item.icon size={16} /></span>
+                <span className="plus-popup-copy"><strong>{item.label}</strong><small>{item.hint}</small></span>
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
-      <input ref={fileInputRef} type="file" multiple hidden onChange={handleFiles} />
+      <textarea
+        ref={textareaRef}
+        className="composer-textarea"
+        value={value}
+        rows={1}
+        placeholder="Message Nyra..."
+        aria-label="Message Nyra"
+        onChange={(event) => setValue(event.target.value)}
+        onKeyDown={handleKeyDown}
+      />
+
+      <div className="composer-right">
+        <button
+          type="button"
+          className="composer-icon"
+          aria-label="Voice input unavailable"
+          data-tooltip="Voice input unavailable"
+          disabled
+        >
+          <Mic size={17} />
+        </button>
+        <button
+          type="button"
+          className="send-btn"
+          aria-label="Send message"
+          data-tooltip={enterToSend ? 'Send message · Enter' : 'Send message · Ctrl/⌘ + Enter'}
+          disabled={!canSend}
+          onClick={send}
+        >
+          {busy ? <Loader2 size={18} className="spin" /> : <ArrowUp size={18} />}
+        </button>
+      </div>
     </div>
+
+    <input ref={fileInputRef} type="file" multiple hidden onChange={handleFiles} />
   )
 }

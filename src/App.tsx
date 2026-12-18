@@ -30,7 +30,6 @@ import type {
   ThemeMode,
   ToastItem,
   UploadIntent,
-  UploadKind,
   ViewKey,
 } from './types'
 import { uid } from './utils'
@@ -269,13 +268,6 @@ export default function App() {
     notify('Conversation duplicated', 'success')
   }, [conversations, notify])
 
-  const openUpload = useCallback((kind: UploadKind) => {
-    const target: ViewKey = kind === 'document' ? 'documents' : kind === 'image' ? 'images' : 'files'
-    setUploadIntent({ kind, nonce: uid() })
-    setView(target)
-    setSidebarOpen(false)
-  }, [])
-
   const toggleSidebar = useCallback(() => {
     setSidebarOpen((current) => !current)
   }, [])
@@ -328,11 +320,12 @@ export default function App() {
       />
 
       <main className="main-area">
-        <TopBar
-          title={pageTitle}
-          sidebarOpen={sidebarOpen}
-          onToggleSidebar={toggleSidebar}
-        />
+      <TopBar
+        title={pageTitle}
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={toggleSidebar}
+        onNavigate={navigate}
+      />
 
         <div className="content-area">
           {view === 'chat' ? (
@@ -344,7 +337,6 @@ export default function App() {
               onFeedback={handleFeedback}
               onPin={togglePin}
               onDeleteMessage={deleteMessage}
-              onOpenUpload={openUpload}
               onNotify={notify}
             />
           ) : null}

@@ -51,6 +51,9 @@ export function Sidebar({
           <button type="button" className="sidebar-logo" onClick={onNewChat}>
             <Logo size="md" />
           </button>
+          <button type="button" className="sidebar-plus" onClick={onNewChat}>
+            <Plus size={18} />
+          </button>
           <IconButton label="Close navigation" className="sidebar-close" onClick={onClose}>
             <X size={18} />
           </IconButton>

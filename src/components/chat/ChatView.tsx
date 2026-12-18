@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { FileText, FolderClosed, Image as ImageIcon, Paperclip, Sparkles } from 'lucide-react'
-import type { AppSettings, ChatAttachment, Conversation, UploadKind } from '../../types'
+import { Sparkles } from 'lucide-react'
+import type { AppSettings, ChatAttachment, Conversation } from '../../types'
 import { Logo } from '../Logo'
 import { ChatInput } from './ChatInput'
 import { MessageItem } from './MessageItem'
@@ -13,16 +13,8 @@ interface ChatViewProps {
   onFeedback: (messageId: string, feedback: 'up' | 'down') => void
   onPin: (messageId: string) => void
   onDeleteMessage: (messageId: string) => void
-  onOpenUpload: (kind: UploadKind) => void
   onNotify: (message: string, tone?: 'default' | 'success' | 'error') => void
 }
-
-const actions: { kind: UploadKind; title: string; description: string; icon: typeof FileText }[] = [
-  { kind: 'document', title: 'Documents', description: 'PDF, DOCX, TXT', icon: FileText },
-  { kind: 'file', title: 'Files', description: 'Any file type', icon: Paperclip },
-  { kind: 'image', title: 'Images', description: 'PNG, JPG, SVG', icon: ImageIcon },
-  { kind: 'folder', title: 'Folders', description: 'Create & organize', icon: FolderClosed },
-]
 
 export function ChatView({
   conversation,
@@ -32,7 +24,6 @@ export function ChatView({
   onFeedback,
   onPin,
   onDeleteMessage,
-  onOpenUpload,
   onNotify,
 }: ChatViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -46,7 +37,7 @@ export function ChatView({
   }, [isEmpty, messages.length, messages[messages.length - 1]?.content])
 
   const composer = (
-    <ChatInput onSend={onSend} onOpenUpload={onOpenUpload} onNotify={onNotify} enterToSend={settings.enterToSend} />
+    <ChatInput onSend={onSend} onNotify={onNotify} enterToSend={settings.enterToSend} />
   )
 
   if (isEmpty) {
@@ -60,17 +51,6 @@ export function ChatView({
             </div>
             <h1>How can I help you today?</h1>
             <p>Ask questions, explore ideas, or work with your documents.</p>
-            <div className="action-row" aria-label="Workspace actions">
-              {actions.map((action) => (
-                <button key={action.kind} type="button" className="action-card" onClick={() => onOpenUpload(action.kind)}>
-                  <span className="action-icon"><action.icon size={17} /></span>
-                  <span className="action-copy">
-                    <strong>{action.title}</strong>
-                    <small>{action.description}</small>
-                  </span>
-                </button>
-              ))}
-            </div>
             {composer}
             <div className="composer-note">
               <span>{settings.enterToSend ? 'Enter to send' : 'Ctrl/⌘ + Enter to send'}</span>
