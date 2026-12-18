@@ -197,11 +197,25 @@ a {
   padding: 18px 12px 14px;
   background: var(--sidebar);
   border-right: 1px solid var(--border);
-  transition: width var(--mid) ease, transform var(--mid) ease;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform var(--mid) ease, visibility 0s linear var(--mid);
+}
+
+.sidebar.is-open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform var(--mid) ease;
 }
 
 .sidebar-backdrop {
   display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  border: 0;
+  background: var(--backdrop);
+  animation: fadeIn var(--fast) ease both;
 }
 
 .sidebar-top {
@@ -226,18 +240,12 @@ a {
   opacity: 0.78;
 }
 
-.sidebar-collapse,
-.sidebar-mobile-close {
-  opacity: 0;
+.sidebar-close {
+  opacity: 0.65;
 }
 
-.sidebar:hover .sidebar-collapse,
-.sidebar-collapse:focus-visible {
+.sidebar-close:hover {
   opacity: 1;
-}
-
-.sidebar-mobile-close {
-  display: none;
 }
 
 .new-chat-btn {
@@ -394,9 +402,10 @@ a {
   flex: none;
 }
 
-.recent-icon {
-  display: none;
-  flex: none;
+.recent-empty {
+  padding: 10px 11px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
 }
 
 .recent-copy {
@@ -434,15 +443,6 @@ a {
   font-size: var(--fs-md);
 }
 
-.sidebar-status {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 11px 0;
-  color: var(--text-muted);
-  font-size: var(--fs-xs);
-}
-
 .status-dot {
   display: inline-block;
   width: 6px;
@@ -452,70 +452,19 @@ a {
   flex: none;
 }
 
-.sidebar.is-collapsed {
-  width: 72px;
-  align-items: center;
-}
-
-.sidebar.is-collapsed .sidebar-top {
-  width: 100%;
-  justify-content: center;
-}
-
-.sidebar.is-collapsed .logo-wordmark,
-.sidebar.is-collapsed .new-chat-btn span,
-.sidebar.is-collapsed .new-chat-btn kbd,
-.sidebar.is-collapsed .nav-label,
-.sidebar.is-collapsed .nav-hint,
-.sidebar.is-collapsed .sidebar-section-head,
-.sidebar.is-collapsed .recent-copy,
-.sidebar.is-collapsed .settings-btn span,
-.sidebar.is-collapsed .sidebar-status {
-  display: none;
-}
-
-.sidebar.is-collapsed .new-chat-btn,
-.sidebar.is-collapsed .nav-item,
-.sidebar.is-collapsed .settings-btn {
-  justify-content: center;
-  padding: 0;
-}
-
-.sidebar.is-collapsed .nav-item.is-active::before {
-  left: -12px;
-}
-
-.sidebar.is-collapsed .recent-main {
-  justify-content: center;
-  padding: 0;
-}
-
-.sidebar.is-collapsed .recent-icon {
-  display: block;
-}
-
-.sidebar.is-collapsed .recent-item.is-active .recent-main::before {
-  display: none;
-}
-
-.sidebar.is-collapsed .recent-item {
-  width: 48px;
-  justify-content: center;
-}
-
 .main-area {
   height: 100%;
-  margin-left: 264px;
-  width: calc(100% - 264px);
+  margin-left: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   min-width: 0;
   transition: margin-left var(--mid) ease, width var(--mid) ease;
 }
 
-.sidebar-is-collapsed .main-area {
-  margin-left: 72px;
-  width: calc(100% - 72px);
+.sidebar-is-open .main-area {
+  margin-left: 264px;
+  width: calc(100% - 264px);
 }
 
 .topbar {
@@ -727,13 +676,6 @@ a {
   font-size: var(--fs-xs);
 }
 
-.model-select .dropdown-trigger {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-sm);
-}
-
 .chat-view {
   height: 100%;
   min-height: 0;
@@ -919,9 +861,8 @@ a {
   color: var(--text);
 }
 
-.composer-icon.is-recording {
-  background: rgba(240, 121, 121, 0.12);
-  color: var(--danger);
+.composer-icon:disabled {
+  opacity: 0.38;
 }
 
 .send-btn {
@@ -1011,42 +952,6 @@ a {
 .composer-attachment button:hover {
   color: var(--danger);
 }
-
-.voice-status {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0 2px 8px;
-  color: var(--danger);
-  font-size: var(--fs-xs);
-}
-
-.voice-status button {
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  text-decoration: underline;
-  padding: 0;
-}
-
-.voice-bars {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  height: 12px;
-}
-
-.voice-bars i {
-  width: 2px;
-  height: 5px;
-  border-radius: 2px;
-  background: currentColor;
-  animation: wave 0.9s ease-in-out infinite alternate;
-}
-
-.voice-bars i:nth-child(2) { animation-delay: 0.12s; }
-.voice-bars i:nth-child(3) { animation-delay: 0.24s; }
-.voice-bars i:nth-child(4) { animation-delay: 0.36s; }
 
 .plus-popup {
   position: absolute;
@@ -2847,11 +2752,6 @@ a {
   50% { opacity: 1; }
 }
 
-@keyframes wave {
-  from { height: 4px; }
-  to { height: 12px; }
-}
-
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
@@ -2873,68 +2773,19 @@ a {
 @media (max-width: 900px) {
   .sidebar {
     width: 272px;
-    transform: translateX(-100%);
     box-shadow: var(--shadow-md);
   }
 
-  .sidebar.is-collapsed {
-    width: 272px;
-    align-items: stretch;
-  }
-
-  .sidebar.is-mobile-open {
+  .sidebar.is-open {
     transform: translateX(0);
-  }
-
-  .sidebar.is-collapsed .logo-wordmark,
-  .sidebar.is-collapsed .new-chat-btn span,
-  .sidebar.is-collapsed .new-chat-btn kbd,
-  .sidebar.is-collapsed .nav-label,
-  .sidebar.is-collapsed .nav-hint,
-  .sidebar.is-collapsed .sidebar-section-head,
-  .sidebar.is-collapsed .recent-copy,
-  .sidebar.is-collapsed .settings-btn span,
-  .sidebar.is-collapsed .sidebar-status {
-    display: flex;
-  }
-
-  .sidebar.is-collapsed .new-chat-btn,
-  .sidebar.is-collapsed .nav-item,
-  .sidebar.is-collapsed .settings-btn,
-  .sidebar.is-collapsed .recent-main {
-    justify-content: flex-start;
-    padding: 0 11px;
-  }
-
-  .sidebar.is-collapsed .recent-item {
-    width: 100%;
-  }
-
-  .sidebar.is-collapsed .recent-icon {
-    display: none;
-  }
-
-  .sidebar-collapse {
-    display: none;
-  }
-
-  .sidebar-mobile-close {
-    display: inline-flex;
-    opacity: 1;
   }
 
   .sidebar-backdrop {
     display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 45;
-    border: 0;
-    background: var(--backdrop);
-    animation: fadeIn var(--fast) ease both;
   }
 
   .main-area,
-  .sidebar-is-collapsed .main-area {
+  .sidebar-is-open .main-area {
     margin-left: 0;
     width: 100%;
   }
@@ -2972,10 +2823,6 @@ a {
 
   .topbar-title {
     max-width: 42vw;
-  }
-
-  .model-select {
-    display: none;
   }
 
   .empty-stage {

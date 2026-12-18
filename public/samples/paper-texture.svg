@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
-  <defs><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs>
-  <rect width="1200" height="800" fill="#EDEBF0"/>
-  <rect width="1200" height="800" filter="url(#n)" opacity=".10"/>
-  <rect x="150" y="120" width="900" height="560" rx="20" fill="#F7F6F9" stroke="#D8D5E0" stroke-width="2"/>
-  <path d="M220 560c160-230 300-40 450-230s280-80 310-150" fill="none" stroke="#8E88A8" stroke-opacity=".35" stroke-width="3"/>
-</svg>

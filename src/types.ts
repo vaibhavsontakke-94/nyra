@@ -6,10 +6,8 @@ export type ItemStatus = 'ready' | 'processing' | 'failed' | 'uploading'
 
 export interface AppSettings {
   density: 'comfortable' | 'compact'
-  sidebarExpanded: boolean
   animations: boolean
   fontSize: 'small' | 'medium' | 'large'
-  language: string
   chatLayout: 'standard' | 'wide'
   enterToSend: boolean
   showTimestamps: boolean
@@ -82,9 +80,4 @@ export interface ToastItem {
   id: string
   message: string
   tone: 'default' | 'success' | 'error'
-}
-
-export interface MockAccount {
-  name: string
-  email: string
 }

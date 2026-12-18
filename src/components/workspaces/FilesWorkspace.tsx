@@ -12,7 +12,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import type { FileItem, UploadIntent } from '../../types'
-import { downloadText, downloadUrl, extensionOf, formatBytes, relativeDate, uid } from '../../utils'
+import { downloadUrl, extensionOf, formatBytes, relativeDate, uid } from '../../utils'
 import { Button } from '../ui/Button'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { Dropdown } from '../ui/Dropdown'
@@ -140,8 +140,11 @@ export function FilesWorkspace({
   }
 
   const handleDownload = (item: FileItem) => {
-    if (item.url) downloadUrl(item.name, item.url)
-    else downloadText(item.name, `Nyra AI demo file: ${item.name}`)
+    if (!item.url) {
+      onNotify('No file is available for download', 'error')
+      return
+    }
+    downloadUrl(item.name, item.url)
     onNotify(`Download started for ${item.name}`, 'success')
   }
 
@@ -293,7 +296,7 @@ export function FilesWorkspace({
         open={detailsTarget !== null}
         onClose={() => setDetailsTarget(null)}
         title={detailsTarget?.name ?? 'File details'}
-        description="Local file details"
+        description="File details"
         size="sm"
         footer={detailsTarget ? <Button variant="primary" onClick={() => handleDownload(detailsTarget)}><Download size={15} /> Download</Button> : null}
       >
@@ -308,7 +311,7 @@ export function FilesWorkspace({
       <ConfirmDialog
         open={deleteTarget !== null}
         title="Delete item?"
-        message={deleteTarget?.kind === 'folder' ? `“${deleteTarget.name}” and everything inside it will be removed.` : `“${deleteTarget?.name ?? ''}” will be removed from this local workspace.`}
+        message={deleteTarget?.kind === 'folder' ? `“${deleteTarget.name}” and everything inside it will be removed.` : `“${deleteTarget?.name ?? ''}” will be removed from this workspace.`}
         confirmLabel="Delete"
         danger
         onCancel={() => setDeleteTarget(null)}

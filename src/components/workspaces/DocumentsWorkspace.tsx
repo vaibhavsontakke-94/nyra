@@ -7,11 +7,10 @@ import {
   LayoutGrid,
   LayoutList,
   Pencil,
-  RefreshCw,
   Trash2,
 } from 'lucide-react'
 import type { DocumentItem, ItemStatus, UploadIntent } from '../../types'
-import { downloadText, downloadUrl, extensionOf, formatBytes, relativeDate, uid } from '../../utils'
+import { downloadUrl, extensionOf, formatBytes, relativeDate, uid } from '../../utils'
 import { Button } from '../ui/Button'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { Dropdown } from '../ui/Dropdown'
@@ -82,38 +81,36 @@ export function DocumentsWorkspace({
       size: file.size,
       uploadedAt: new Date().toISOString(),
       status: 'uploading',
-      preview: `Local preview for ${file.name}. This file is not uploaded to a server.`,
+      preview: '',
       url: URL.createObjectURL(file),
     }))
     onDocumentsChange((current) => [...added, ...current])
     onNotify(`${added.length} document${added.length > 1 ? 's' : ''} added`, 'success')
+
+    files.forEach((file, index) => {
+      if (!['TXT', 'MD'].includes(extensionOf(file.name))) return
+      file.text().then((text) => {
+        onDocumentsChange((current) =>
+          current.map((document) => (document.id === added[index].id ? { ...document, preview: text } : document)),
+        )
+      })
+    })
+
     window.setTimeout(() => {
       onDocumentsChange((current) =>
         current.map((document) =>
-          added.some((item) => item.id === document.id)
-            ? { ...document, status: extensionOf(document.name) === 'PDF' || extensionOf(document.name) === 'DOCX' ? 'processing' : 'ready' }
-            : document,
+          added.some((item) => item.id === document.id) ? { ...document, status: 'ready' } : document,
         ),
       )
-      window.setTimeout(() => {
-        onDocumentsChange((current) =>
-          current.map((document) =>
-            added.some((item) => item.id === document.id) && document.status === 'processing'
-              ? { ...document, status: 'ready' }
-              : document,
-          ),
-        )
-      }, 1800)
-    }, 500)
-  }
-
-  const setStatus = (id: string, status: ItemStatus) => {
-    onDocumentsChange((current) => current.map((document) => (document.id === id ? { ...document, status } : document)))
+    }, 200)
   }
 
   const handleDownload = (document: DocumentItem) => {
-    if (document.url) downloadUrl(document.name, document.url)
-    else downloadText(document.name, document.preview ?? `Nyra AI demo file: ${document.name}`)
+    if (!document.url) {
+      onNotify('No file is available for download', 'error')
+      return
+    }
+    downloadUrl(document.name, document.url)
     onNotify(`Download started for ${document.name}`, 'success')
   }
 
@@ -137,17 +134,6 @@ export function DocumentsWorkspace({
 
   const menuFor = (document: DocumentItem) => [
     { label: 'Preview', icon: <Eye size={14} />, onSelect: () => setPreviewTarget(document) },
-    ...(document.status === 'failed'
-      ? [{
-          label: 'Retry processing',
-          icon: <RefreshCw size={14} />,
-          onSelect: () => {
-            setStatus(document.id, 'processing')
-            window.setTimeout(() => setStatus(document.id, 'ready'), 1400)
-            onNotify('Processing restarted')
-          },
-        }]
-      : []),
     { label: 'Rename', icon: <Pencil size={14} />, onSelect: () => openRename(document) },
     { label: 'Download', icon: <Download size={14} />, onSelect: () => handleDownload(document) },
     { label: 'Delete', icon: <Trash2 size={14} />, danger: true, onSelect: () => setDeleteTarget(document) },
@@ -174,7 +160,7 @@ export function DocumentsWorkspace({
       <UploadDropzone
         inputRef={inputRef}
         title="Drop documents here"
-        description="PDF, DOCX, and TXT · handled locally in your browser"
+          description="PDF, DOCX, and TXT · files stay in this session"
         onFiles={addFiles}
         compact
       />
@@ -198,7 +184,7 @@ export function DocumentsWorkspace({
         <EmptyWorkspace
           icon={<FileText size={26} />}
           title="No documents found"
-          description="Try a different search or add a document to this local workspace."
+          description="Try a different search or add a document to this workspace."
           actionLabel="Upload document"
           onAction={() => inputRef.current?.click()}
           compact
@@ -254,7 +240,7 @@ export function DocumentsWorkspace({
       >
         <div className="preview-panel">
           <StatusBadge status={previewTarget?.status ?? 'ready'} />
-          <p>{previewTarget?.preview ?? 'No preview is available for this local demo file.'}</p>
+          <p>{previewTarget?.preview || 'No preview is available for this file.'}</p>
           {previewTarget?.status === 'processing' ? <div className="skeleton-lines"><i /><i /><i /></div> : null}
         </div>
       </Modal>
@@ -272,7 +258,7 @@ export function DocumentsWorkspace({
       <ConfirmDialog
         open={deleteTarget !== null}
         title="Delete document?"
-        message={`“${deleteTarget?.name ?? ''}” will be removed from this local workspace.`}
+        message={`“${deleteTarget?.name ?? ''}” will be removed from this workspace.`}
         confirmLabel="Delete"
         danger
         onCancel={() => setDeleteTarget(null)}

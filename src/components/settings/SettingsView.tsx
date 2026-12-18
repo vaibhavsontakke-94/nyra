@@ -1,32 +1,26 @@
 import { useState } from 'react'
 import {
   Check,
-  CircleHelp,
   Copy,
   Info,
   Keyboard,
   LayoutPanelTop,
-  LogIn,
-  LogOut,
   MessageSquare,
   Monitor,
   Moon,
   Palette,
-  PanelLeft,
-  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Sun,
   Type,
-  UserPlus,
   UserRound,
 } from 'lucide-react'
-import type { AppSettings, MockAccount, ResolvedTheme, ThemeMode } from '../../types'
+import type { AppSettings, ResolvedTheme, ThemeMode } from '../../types'
 import { copyText } from '../../utils'
 import { Button } from '../ui/Button'
-import { Modal } from '../ui/Modal'
 import { SegmentedControl } from '../ui/SegmentedControl'
 import { Toggle } from '../ui/Toggle'
+import { EmptyWorkspace } from '../workspaces/EmptyWorkspace'
 
 type SectionId = 'account' | 'appearance' | 'website' | 'chat' | 'about'
 
@@ -36,17 +30,15 @@ interface SettingsViewProps {
   themeMode: ThemeMode
   resolvedTheme: ResolvedTheme
   onThemeMode: (mode: ThemeMode) => void
-  account: MockAccount | null
-  onAccountChange: (account: MockAccount | null) => void
   onNotify: (message: string, tone?: 'default' | 'success' | 'error') => void
 }
 
-const sections: { id: SectionId; label: string; icon: typeof UserRound; description: string }[] = [
-  { id: 'account', label: 'Account', icon: UserRound, description: 'Profile and session' },
-  { id: 'appearance', label: 'Appearance', icon: Palette, description: 'Theme and preview' },
-  { id: 'website', label: 'Website', icon: SlidersHorizontal, description: 'Interface preferences' },
-  { id: 'chat', label: 'Chat', icon: MessageSquare, description: 'Conversation behavior' },
-  { id: 'about', label: 'About', icon: Info, description: 'Version and help' },
+const sections: { id: SectionId; label: string; icon: typeof UserRound }[] = [
+  { id: 'account', label: 'Account', icon: UserRound },
+  { id: 'appearance', label: 'Appearance', icon: Palette },
+  { id: 'website', label: 'Website', icon: SlidersHorizontal },
+  { id: 'chat', label: 'Chat', icon: MessageSquare },
+  { id: 'about', label: 'About', icon: Info },
 ]
 
 function ThemePreview({ theme }: { theme: ThemeMode }) {
@@ -74,28 +66,9 @@ export function SettingsView({
   themeMode,
   resolvedTheme,
   onThemeMode,
-  account,
-  onAccountChange,
   onNotify,
 }: SettingsViewProps) {
   const [activeSection, setActiveSection] = useState<SectionId>('appearance')
-  const [authMode, setAuthMode] = useState<'login' | 'signup' | null>(null)
-  const [authName, setAuthName] = useState('')
-  const [authEmail, setAuthEmail] = useState('')
-  const [info, setInfo] = useState<{ title: string; body: string } | null>(null)
-
-  const submitAuth = () => {
-    if (!authEmail.trim()) {
-      onNotify('Enter an email address to continue', 'error')
-      return
-    }
-    const name = authMode === 'signup' && authName.trim() ? authName.trim() : authEmail.split('@')[0]
-    onAccountChange({ name, email: authEmail.trim() })
-    setAuthMode(null)
-    setAuthName('')
-    setAuthEmail('')
-    onNotify(authMode === 'signup' ? 'Demo account created in this browser' : 'Signed in to the demo account', 'success')
-  }
 
   const themeOptions: { value: ThemeMode; label: string; description: string; icon: typeof Moon }[] = [
     { value: 'dark', label: 'Dark', description: 'Default', icon: Moon },
@@ -135,61 +108,24 @@ export function SettingsView({
               <section className="settings-card">
                 <div className="settings-card-head">
                   <h2>Account</h2>
-                  <p>This frontend keeps account state in your browser only.</p>
+                  <p>Profile and session controls.</p>
                 </div>
-                {account ? (
-                  <div className="account-profile">
-                    <div className="avatar">{account.name.slice(0, 2).toUpperCase()}</div>
-                    <div className="account-copy">
-                      <strong>{account.name}</strong>
-                      <span>{account.email}</span>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      onClick={() => {
-                        onAccountChange(null)
-                        onNotify('Signed out of the demo account')
-                      }}
-                    >
-                      <LogOut size={15} /> Logout
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="account-guest">
-                    <div className="avatar avatar-guest"><UserRound size={20} /></div>
-                    <div className="account-copy">
-                      <strong>Guest workspace</strong>
-                      <span>You are browsing locally. No account is connected.</span>
-                    </div>
-                    <div className="account-actions">
-                      <Button variant="ghost" onClick={() => setAuthMode('login')}><LogIn size={15} /> Login</Button>
-                      <Button variant="primary" onClick={() => setAuthMode('signup')}><UserPlus size={15} /> Sign up</Button>
-                    </div>
-                  </div>
-                )}
+                <EmptyWorkspace
+                  icon={<UserRound size={24} />}
+                  title="No account connected"
+                  description="Account actions will appear here when a service is connected."
+                  compact
+                />
               </section>
 
               <section className="settings-card">
                 <div className="settings-card-head">
                   <h2>Account information</h2>
-                  <p>Read-only details for this demo workspace.</p>
+                  <p>Current session state.</p>
                 </div>
                 <div className="info-grid">
-                  <div><span>Workspace ID</span><strong>nyr-local-001</strong></div>
-                  <div><span>Plan</span><strong>Frontend preview</strong></div>
-                  <div><span>Storage</span><strong>Stored in this browser</strong></div>
-                  <div><span>Session</span><strong>{account ? 'Demo account' : 'Guest'}</strong></div>
+                  <div><span>Status</span><strong>Not connected</strong></div>
                 </div>
-                <Button
-                  variant="subtle"
-                  size="sm"
-                  onClick={async () => {
-                    const ok = await copyText('nyr-local-001')
-                    onNotify(ok ? 'Workspace ID copied' : 'Could not copy workspace ID', ok ? 'success' : 'error')
-                  }}
-                >
-                  <Copy size={14} /> Copy workspace ID
-                </Button>
               </section>
             </>
           ) : null}
@@ -227,7 +163,7 @@ export function SettingsView({
                 </div>
                 <div className="preview-note">
                   <Sparkles size={16} />
-                  Every surface, border, and text color adapts with the theme — not only the background.
+                  Every surface, border, and text color adapts with the theme.
                 </div>
               </section>
             </>
@@ -262,29 +198,13 @@ export function SettingsView({
                     onChange={(chatLayout) => onPatch({ chatLayout })}
                   />
                 </div>
-                <label className="setting-block select-block">
-                  <span className="setting-label"><CircleHelp size={16} /><span><strong>Language</strong><span>Interface language UI.</span></span></span>
-                  <select value={settings.language} onChange={(event) => onPatch({ language: event.target.value })}>
-                    <option>English</option>
-                    <option>Español</option>
-                    <option>Français</option>
-                    <option>Deutsch</option>
-                    <option>日本語</option>
-                  </select>
-                </label>
               </section>
 
               <section className="settings-card">
-                <div className="settings-card-head"><h2>Sidebar preferences</h2><p>Control the navigation panel.</p></div>
-                <Toggle
-                  label="Expand sidebar by default"
-                  description="Start sessions with the full sidebar on desktop."
-                  checked={settings.sidebarExpanded}
-                  onChange={(sidebarExpanded) => onPatch({ sidebarExpanded })}
-                />
+                <div className="settings-card-head"><h2>Interface density</h2><p>Spacing across navigation and messages.</p></div>
                 <Toggle
                   label="Comfortable density"
-                  description="Use more space in navigation and message lists."
+                  description="Use more space between items."
                   checked={settings.density === 'comfortable'}
                   onChange={(checked) => onPatch({ density: checked ? 'comfortable' : 'compact' })}
                 />
@@ -336,7 +256,7 @@ export function SettingsView({
               <section className="settings-card">
                 <div className="settings-card-head"><h2>Chat appearance</h2><p>How responses are presented.</p></div>
                 <div className="setting-block">
-                  <div className="setting-label"><PanelLeft size={16} /><div><strong>Response width</strong><span>Line length for assistant replies.</span></div></div>
+                  <div className="setting-label"><LayoutPanelTop size={16} /><div><strong>Response width</strong><span>Line length for assistant replies.</span></div></div>
                   <SegmentedControl
                     label="Response width"
                     value={settings.responseWidth}
@@ -358,67 +278,29 @@ export function SettingsView({
           ) : null}
 
           {activeSection === 'about' ? (
-            <>
-              <section className="settings-card about-card">
-                <div className="about-hero">
-                  <div className="about-logo"><Sparkles size={24} /></div>
-                  <div><h2>Nyra AI</h2><p>A calm, focused workspace for thinking with AI.</p></div>
-                </div>
-                <div className="info-grid">
-                  <div><span>Version</span><strong>1.0.0</strong></div>
-                  <div><span>Build</span><strong>Frontend preview</strong></div>
-                  <div><span>Interface</span><strong>React + TypeScript</strong></div>
-                  <div><span>Data</span><strong>Local UI only</strong></div>
-                </div>
-                <div className="about-actions">
-                  <Button variant="subtle" onClick={() => setInfo({ title: 'Privacy', body: 'This frontend preview stores theme, settings, and demo account details in your browser. Files and messages shown here remain in this session and are never uploaded to a server.' })}>
-                    <ShieldCheck size={15} /> Privacy
-                  </Button>
-                  <Button variant="subtle" onClick={() => setInfo({ title: 'Help', body: 'Use the sidebar to switch between chat and workspaces. Press Ctrl/⌘ + K to focus search or the composer, Ctrl/⌘ + Shift + O to start a new chat, and Ctrl/⌘ + / to open Settings.' })}>
-                    <CircleHelp size={15} /> Help
-                  </Button>
-                  <Button
-                    variant="subtle"
-                    onClick={async () => {
-                      const ok = await copyText('1.0.0')
-                      onNotify(ok ? 'Version copied' : 'Could not copy version', ok ? 'success' : 'error')
-                    }}
-                  >
-                    <Copy size={15} /> Copy version
-                  </Button>
-                </div>
-              </section>
-            </>
+            <section className="settings-card about-card">
+              <div className="about-hero">
+                <div className="about-logo"><Sparkles size={24} /></div>
+                <div><h2>Nyra AI</h2><p>A calm, focused workspace for thinking with AI.</p></div>
+              </div>
+              <div className="info-grid">
+                <div><span>Version</span><strong>1.0.0</strong></div>
+              </div>
+              <div className="about-actions">
+                <Button
+                  variant="subtle"
+                  onClick={async () => {
+                    const ok = await copyText('1.0.0')
+                    onNotify(ok ? 'Version copied' : 'Could not copy version', ok ? 'success' : 'error')
+                  }}
+                >
+                  <Copy size={15} /> Copy version
+                </Button>
+              </div>
+            </section>
           ) : null}
         </div>
       </div>
-
-      <Modal
-        open={authMode !== null}
-        onClose={() => setAuthMode(null)}
-        title={authMode === 'signup' ? 'Create a demo account' : 'Sign in'}
-        description="No real authentication is performed."
-        size="sm"
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setAuthMode(null)}>Cancel</Button>
-            <Button variant="primary" onClick={submitAuth}>{authMode === 'signup' ? 'Create account' : 'Sign in'}</Button>
-          </>
-        }
-      >
-        <div className="form-stack">
-          {authMode === 'signup' ? (
-            <label><span>Name</span><input value={authName} onChange={(event) => setAuthName(event.target.value)} placeholder="Your name" /></label>
-          ) : null}
-          <label><span>Email</span><input type="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" /></label>
-          <label><span>Password</span><input type="password" placeholder="Demo only" disabled /></label>
-        </div>
-      </Modal>
-
-      <Modal open={info !== null} onClose={() => setInfo(null)} title={info?.title ?? ''} size="sm">
-        <p className="confirm-message">{info?.body}</p>
-        <Button variant="subtle" size="sm" onClick={() => setInfo(null)}>Got it</Button>
-      </Modal>
     </div>
   )
 }

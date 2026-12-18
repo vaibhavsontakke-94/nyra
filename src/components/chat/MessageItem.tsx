@@ -79,7 +79,7 @@ export function MessageItem({
                 <MarkdownRenderer
                   content={message.content}
                   showCitations={settings.showCitations}
-                  onCitation={(reference) => onNotify(`Reference ${reference} is shown here as a UI demo`)}
+                  onCitation={(reference) => onNotify(`Source reference ${reference}`)}
                 />
               </div>
             )}
@@ -127,7 +127,7 @@ export function MessageItem({
                 {
                   label: 'Report issue',
                   icon: <TriangleAlert size={14} />,
-                  onSelect: () => onNotify('Thanks — this is a frontend demo, no report was sent'),
+                  onSelect: () => onNotify('Report selected'),
                 },
                 { label: 'Delete message', icon: <Trash2 size={14} />, danger: true, onSelect: onDelete },
               ]}

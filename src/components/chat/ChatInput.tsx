@@ -10,7 +10,6 @@ import {
   Mic,
   Paperclip,
   Plus,
-  Square,
   X,
 } from 'lucide-react'
 import type { ChatAttachment, UploadKind } from '../../types'
@@ -35,11 +34,9 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
   const [attachments, setAttachments] = useState<ChatAttachment[]>([])
   const [plusOpen, setPlusOpen] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [recording, setRecording] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const plusRef = useRef<HTMLDivElement>(null)
-  const voiceTimer = useRef<number | null>(null)
 
   useEffect(() => {
     const textarea = textareaRef.current
@@ -70,12 +67,6 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
     }
   }, [plusOpen])
 
-  useEffect(() => {
-    return () => {
-      if (voiceTimer.current) window.clearTimeout(voiceTimer.current)
-    }
-  }, [])
-
   const handleFiles = (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? [])
     const added = files.map((file) => ({ id: uid(), name: file.name, size: file.size, type: file.type }))
@@ -86,21 +77,6 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
     event.target.value = ''
   }
 
-  const stopRecording = (insertTranscript: boolean) => {
-    if (voiceTimer.current) window.clearTimeout(voiceTimer.current)
-    voiceTimer.current = null
-    setRecording(false)
-    if (insertTranscript) {
-      setValue((current) =>
-        current
-          ? `${current.trimEnd()} Summarize this and highlight the key decisions.`
-          : 'Summarize this and highlight the key decisions.',
-      )
-      onNotify('Voice input text added (visual demo)')
-      textareaRef.current?.focus()
-    }
-  }
-
   const send = () => {
     const content = value.trim()
     if ((!content && !attachments.length) || busy) return
@@ -108,7 +84,6 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
     setValue('')
     setAttachments([])
     setBusy(true)
-    if (recording) stopRecording(false)
     window.setTimeout(() => setBusy(false), 700)
   }
 
@@ -144,13 +119,6 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
               </button>
             </span>
           ))}
-        </div>
-      ) : null}
-
-      {recording ? (
-        <div className="voice-status">
-          <span className="voice-bars"><i /><i /><i /><i /></span>
-          Listening… <button type="button" onClick={() => stopRecording(true)}>Insert demo text</button>
         </div>
       ) : null}
 
@@ -210,19 +178,12 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
         <div className="composer-right">
           <button
             type="button"
-            className={`composer-icon ${recording ? 'is-recording' : ''}`.trim()}
-            aria-label={recording ? 'Stop voice input' : 'Voice input'}
-            data-tooltip={recording ? 'Stop voice input' : 'Voice input (demo)'}
-            onClick={() => {
-              if (recording) {
-                stopRecording(true)
-              } else {
-                setRecording(true)
-                voiceTimer.current = window.setTimeout(() => stopRecording(true), 5000)
-              }
-            }}
+            className="composer-icon"
+            aria-label="Voice input unavailable"
+            data-tooltip="Voice input unavailable"
+            disabled
           >
-            {recording ? <Square size={15} fill="currentColor" /> : <Mic size={17} />}
+            <Mic size={17} />
           </button>
           <button
             type="button"

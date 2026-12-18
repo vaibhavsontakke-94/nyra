@@ -101,7 +101,7 @@ export function ImagesWorkspace({
         inputRef={inputRef}
         accept="image/*"
         title="Drop images here"
-        description="PNG, JPG, SVG, and WebP · local previews only"
+        description="PNG, JPG, SVG, and WebP · files stay in this session"
         onFiles={addFiles}
         compact
       />
@@ -160,7 +160,7 @@ export function ImagesWorkspace({
               <div><span>Added</span><strong>{relativeDate(previewTarget.createdAt)}</strong></div>
               <div><span>Dimensions</span><strong>{previewTarget.dimensions}</strong></div>
               <div><span>Size</span><strong>{formatBytes(previewTarget.size)}</strong></div>
-              <div><span>Storage</span><strong>Local preview</strong></div>
+              <div><span>Source</span><strong>Uploaded file</strong></div>
             </div>
           </div>
         ) : null}
@@ -169,7 +169,7 @@ export function ImagesWorkspace({
       <ConfirmDialog
         open={deleteTarget !== null}
         title="Delete image?"
-        message={`“${deleteTarget?.name ?? ''}” will be removed from this local gallery.`}
+        message={`“${deleteTarget?.name ?? ''}” will be removed from this gallery.`}
         confirmLabel="Delete"
         danger
         onCancel={() => setDeleteTarget(null)}

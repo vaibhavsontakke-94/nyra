@@ -31,17 +31,6 @@ export function formatTime(iso: string): string {
   return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
 }
 
-export function minutesAgo(minutes: number): string {
-  return new Date(Date.now() - minutes * 60_000).toISOString()
-}
-
-export function downloadText(name: string, content: string): void {
-  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  downloadUrl(name, url)
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
 export function downloadUrl(name: string, url: string): void {
   const link = document.createElement('a')
   link.href = url

@@ -104,7 +104,6 @@ export function ChatView({
       <div className="composer-dock">
         <div className="composer-dock-inner">{composer}</div>
         <div className="composer-note">
-          <span>Nyra can make mistakes. Check important information.</span>
           <span>{settings.enterToSend ? 'Enter to send' : 'Ctrl/⌘ + Enter to send'}</span>
         </div>
       </div>

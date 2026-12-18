@@ -17,8 +17,7 @@ import {
   initialDocuments,
   initialFiles,
   initialImages,
-  sampleResponse,
-} from './data/mockData'
+} from './data/initialData'
 import { usePersistentState } from './hooks/usePersistentState'
 import { useResolvedTheme } from './hooks/useResolvedTheme'
 import type {
@@ -28,7 +27,6 @@ import type {
   DocumentItem,
   FileItem,
   ImageAsset,
-  MockAccount,
   ThemeMode,
   ToastItem,
   UploadIntent,
@@ -39,10 +37,8 @@ import { uid } from './utils'
 
 const defaultSettings: AppSettings = {
   density: 'comfortable',
-  sidebarExpanded: true,
   animations: true,
   fontSize: 'medium',
-  language: 'English',
   chatLayout: 'standard',
   enterToSend: true,
   showTimestamps: true,
@@ -78,7 +74,6 @@ export default function App() {
   const [themeMode, setThemeMode] = usePersistentState<ThemeMode>('nyra.theme', 'dark')
   const resolvedTheme = useResolvedTheme(themeMode)
   const [settings, setSettings] = usePersistentState<AppSettings>('nyra.settings', defaultSettings)
-  const [account, setAccount] = usePersistentState<MockAccount | null>('nyra.account', null)
 
   const [view, setView] = useState<ViewKey>('chat')
   const [conversations, setConversations] = useState<Conversation[]>(initialConversations)
@@ -87,8 +82,7 @@ export default function App() {
   const [files, setFiles] = useState<FileItem[]>(initialFiles)
   const [images, setImages] = useState<ImageAsset[]>(initialImages)
 
-  const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1100 || !settings.sidebarExpanded)
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [uploadIntent, setUploadIntent] = useState<UploadIntent | null>(null)
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null)
@@ -118,12 +112,11 @@ export default function App() {
 
   const patchSettings = useCallback((patch: Partial<AppSettings>) => {
     setSettings((current) => ({ ...current, ...patch }))
-    if (patch.sidebarExpanded !== undefined && window.innerWidth >= 1100) setCollapsed(!patch.sidebarExpanded)
   }, [setSettings])
 
   const navigate = useCallback((next: ViewKey) => {
     setView(next)
-    setMobileOpen(false)
+    setSidebarOpen(false)
   }, [])
 
   const createNewChat = useCallback(() => {
@@ -131,14 +124,14 @@ export default function App() {
     setConversations((current) => [conversation, ...current])
     setActiveConversationId(conversation.id)
     setView('chat')
-    setMobileOpen(false)
+    setSidebarOpen(false)
     window.dispatchEvent(new Event('nyra:focus-composer'))
   }, [])
 
   const selectConversation = useCallback((id: string) => {
     setActiveConversationId(id)
     setView('chat')
-    setMobileOpen(false)
+    setSidebarOpen(false)
   }, [])
 
   const deriveTitle = (content: string, attachments: ChatAttachment[]) => {
@@ -156,14 +149,6 @@ export default function App() {
       createdAt: new Date().toISOString(),
       attachments,
     }
-    const pendingId = uid()
-    const pendingMessage = {
-      id: pendingId,
-      role: 'assistant' as const,
-      content: '',
-      createdAt: new Date().toISOString(),
-      pending: true,
-    }
 
     setConversations((current) => {
       const existing = current.find((conversation) => conversation.id === conversationId)
@@ -173,7 +158,7 @@ export default function App() {
             id: conversationId,
             title: deriveTitle(content, attachments),
             updatedAt: new Date().toISOString(),
-            messages: [userMessage, pendingMessage],
+            messages: [userMessage],
           },
           ...current,
         ]
@@ -184,44 +169,18 @@ export default function App() {
               ...conversation,
               title: conversation.messages.length === 0 ? deriveTitle(content, attachments) : conversation.title,
               updatedAt: new Date().toISOString(),
-              messages: [...conversation.messages, userMessage, pendingMessage],
+              messages: [...conversation.messages, userMessage],
             }
           : conversation,
       )
     })
     setActiveConversationId(conversationId)
     setView('chat')
+  }, [activeConversationId])
 
-    window.setTimeout(() => {
-      updateConversation(conversationId, (conversation) => ({
-        ...conversation,
-        messages: conversation.messages.map((message) =>
-          message.id === pendingId ? { ...message, content: sampleResponse, pending: false } : message,
-        ),
-      }))
-    }, 900)
-  }, [activeConversationId, updateConversation])
-
-  const regenerateMessage = useCallback((messageId: string) => {
-    if (!activeConversationId) return
-    updateConversation(activeConversationId, (conversation) => ({
-      ...conversation,
-      messages: conversation.messages.map((message) =>
-        message.id === messageId ? { ...message, content: '', pending: true, feedback: null } : message,
-      ),
-    }))
-    notify('Regenerating response (demo)')
-    window.setTimeout(() => {
-      updateConversation(activeConversationId, (conversation) => ({
-        ...conversation,
-        messages: conversation.messages.map((message) =>
-          message.id === messageId
-            ? { ...message, content: `${sampleResponse}\n\nI can make this more specific if you share a little more context.`, pending: false }
-            : message,
-        ),
-      }))
-    }, 1000)
-  }, [activeConversationId, notify, updateConversation])
+  const regenerateMessage = useCallback(() => {
+    notify('Regeneration needs a connected response service')
+  }, [notify])
 
   const handleFeedback = useCallback((messageId: string, feedback: 'up' | 'down') => {
     if (!activeConversationId) return
@@ -231,7 +190,7 @@ export default function App() {
         message.id === messageId ? { ...message, feedback: message.feedback === feedback ? null : feedback } : message,
       ),
     }))
-    notify('Feedback recorded locally')
+    notify('Feedback selected')
   }, [activeConversationId, notify, updateConversation])
 
   const togglePin = useCallback((messageId: string) => {
@@ -307,12 +266,11 @@ export default function App() {
     const target: ViewKey = kind === 'document' ? 'documents' : kind === 'image' ? 'images' : 'files'
     setUploadIntent({ kind, nonce: uid() })
     setView(target)
-    setMobileOpen(false)
+    setSidebarOpen(false)
   }, [])
 
   const toggleSidebar = useCallback(() => {
-    if (window.innerWidth <= 900) setMobileOpen((current) => !current)
-    else setCollapsed((current) => !current)
+    setSidebarOpen((current) => !current)
   }, [])
 
   useEffect(() => {
@@ -332,7 +290,7 @@ export default function App() {
         event.preventDefault()
         navigate((['chat', 'documents', 'files', 'images'] as ViewKey[])[Number(key) - 1])
       } else if (event.key === 'Escape') {
-        setMobileOpen(false)
+        setSidebarOpen(false)
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -347,18 +305,16 @@ export default function App() {
   } as CSSProperties
 
   return (
-    <div className={`app-shell ${collapsed ? 'sidebar-is-collapsed' : ''}`} style={shellStyle}>
+    <div className={`app-shell ${sidebarOpen ? 'sidebar-is-open' : ''}`} style={shellStyle}>
       <Sidebar
         view={view}
         conversations={conversations}
         activeConversationId={activeConversationId}
-        collapsed={collapsed}
-        mobileOpen={mobileOpen}
+        open={sidebarOpen}
         onNavigate={navigate}
         onNewChat={createNewChat}
         onSelectConversation={selectConversation}
-        onToggleCollapse={toggleSidebar}
-        onCloseMobile={() => setMobileOpen(false)}
+        onClose={() => setSidebarOpen(false)}
         onRenameConversation={requestRenameConversation}
         onDuplicateConversation={duplicateConversation}
         onDeleteConversation={requestDeleteConversation}
@@ -369,6 +325,7 @@ export default function App() {
           view={view}
           title={pageTitle}
           hasConversation={Boolean(activeConversation)}
+          sidebarOpen={sidebarOpen}
           resolvedTheme={resolvedTheme}
           onToggleSidebar={toggleSidebar}
           onNewChat={createNewChat}
@@ -376,7 +333,6 @@ export default function App() {
           onDuplicate={() => activeConversationId && duplicateConversation(activeConversationId)}
           onDelete={() => activeConversationId && requestDeleteConversation(activeConversationId)}
           onThemeToggle={() => setThemeMode(resolvedTheme === 'dark' ? 'light' : 'dark')}
-          onNotify={notify}
         />
 
         <div className="content-area">
@@ -427,11 +383,6 @@ export default function App() {
               themeMode={themeMode}
               resolvedTheme={resolvedTheme}
               onThemeMode={setThemeMode}
-              account={account}
-              onAccountChange={(next) => {
-                setAccount(next)
-                notify(next ? 'Demo account updated' : 'Signed out')
-              }}
               onNotify={notify}
             />
           ) : null}
