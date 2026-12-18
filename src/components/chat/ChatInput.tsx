@@ -6,7 +6,6 @@ import {
   FileText,
   FolderClosed,
   Image as ImageIcon,
-  Loader2,
   Mic,
   Paperclip,
   Plus,
@@ -33,7 +32,6 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
   const [value, setValue] = useState('')
   const [attachments, setAttachments] = useState<ChatAttachment[]>([])
   const [plusOpen, setPlusOpen] = useState(false)
-  const [busy, setBusy] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const plusRef = useRef<HTMLDivElement>(null)
@@ -79,12 +77,10 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
 
   const send = () => {
     const content = value.trim()
-    if ((!content && !attachments.length) || busy) return
-    onSend(content || 'Attached file', attachments)
+    if (!content && !attachments.length) return
+    onSend(content, attachments)
     setValue('')
     setAttachments([])
-    setBusy(true)
-    window.setTimeout(() => setBusy(false), 700)
   }
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
@@ -99,10 +95,10 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
     }
   }
 
-  const canSend = Boolean(value.trim() || attachments.length) && !busy
+  const canSend = Boolean(value.trim() || attachments.length)
 
   return (
-    <div className={`composer ${busy ? 'is-busy' : ''}`}>
+    <div className="composer">
       {attachments.length ? (
         <div className="composer-attachments">
           {attachments.map((attachment) => (
@@ -193,7 +189,7 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
             disabled={!canSend}
             onClick={send}
           >
-            {busy ? <Loader2 size={18} className="spin" /> : <ArrowUp size={18} />}
+            <ArrowUp size={18} />
           </button>
         </div>
       </div>
