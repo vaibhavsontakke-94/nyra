@@ -116,7 +116,7 @@ function renderInline(text: string, showCitations: boolean, onCitation: (referen
           type="button"
           className="citation"
           onClick={() => onCitation(citation[1])}
-          data-tooltip={`Open reference ${citation[1]}`}
+          aria-label={`Open reference ${citation[1]}`}
         >
           {citation[1]}
         </button>

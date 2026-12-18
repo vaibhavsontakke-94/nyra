@@ -47,7 +47,7 @@ const defaultSettings: AppSettings = {
 }
 
 const viewTitles: Record<ViewKey, string> = {
-  chat: 'New chat',
+  chat: 'New Chat',
   documents: 'Documents',
   files: 'Files',
   images: 'Images',
@@ -115,12 +115,19 @@ export default function App() {
   }, [setSettings])
 
   const navigate = useCallback((next: ViewKey) => {
+    if (next === 'chat') {
+      const hasActiveConversation = conversations.some((conversation) => conversation.id === activeConversationId)
+      if (!hasActiveConversation && conversations.length) {
+        const recentConversation = [...conversations].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
+        setActiveConversationId(recentConversation.id)
+      }
+    }
     setView(next)
     setSidebarOpen(false)
-  }, [])
+  }, [activeConversationId, conversations])
 
   const createNewChat = useCallback(() => {
-    const conversation: Conversation = { id: uid(), title: 'New chat', updatedAt: new Date().toISOString(), messages: [] }
+    const conversation: Conversation = { id: uid(), title: 'New Chat', updatedAt: new Date().toISOString(), messages: [] }
     setConversations((current) => [conversation, ...current])
     setActiveConversationId(conversation.id)
     setView('chat')
@@ -137,7 +144,7 @@ export default function App() {
   const deriveTitle = (content: string, attachments: ChatAttachment[]) => {
     if (content) return content.length > 38 ? `${content.slice(0, 38).trimEnd()}…` : content
     if (attachments.length) return attachments[0].name
-    return 'New chat'
+    return 'New Chat'
   }
 
   const sendMessage = useCallback((content: string, attachments: ChatAttachment[]) => {
@@ -322,17 +329,9 @@ export default function App() {
 
       <main className="main-area">
         <TopBar
-          view={view}
           title={pageTitle}
-          hasConversation={Boolean(activeConversation)}
           sidebarOpen={sidebarOpen}
-          resolvedTheme={resolvedTheme}
           onToggleSidebar={toggleSidebar}
-          onNewChat={createNewChat}
-          onRename={() => activeConversationId && requestRenameConversation(activeConversationId)}
-          onDuplicate={() => activeConversationId && duplicateConversation(activeConversationId)}
-          onDelete={() => activeConversationId && requestDeleteConversation(activeConversationId)}
-          onThemeToggle={() => setThemeMode(resolvedTheme === 'dark' ? 'light' : 'dark')}
         />
 
         <div className="content-area">

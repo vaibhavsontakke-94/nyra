@@ -125,7 +125,6 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
             className={`composer-icon ${plusOpen ? 'is-active' : ''}`.trim()}
             aria-label="Add content"
             aria-expanded={plusOpen}
-            data-tooltip="Add content"
             onClick={() => setPlusOpen((current) => !current)}
           >
             {plusOpen ? <X size={18} /> : <Plus size={19} />}
@@ -134,7 +133,6 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
             type="button"
             className="composer-icon"
             aria-label="Attach a file"
-            data-tooltip="Attach a file"
             onClick={() => fileInputRef.current?.click()}
           >
             <Paperclip size={17} />
@@ -176,7 +174,6 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
             type="button"
             className="composer-icon"
             aria-label="Voice input unavailable"
-            data-tooltip="Voice input unavailable"
             disabled
           >
             <Mic size={17} />
@@ -185,7 +182,6 @@ export function ChatInput({ onSend, onOpenUpload, onNotify, enterToSend }: ChatI
             type="button"
             className="send-btn"
             aria-label="Send message"
-            data-tooltip={enterToSend ? 'Send message · Enter' : 'Send message · Ctrl/⌘ + Enter'}
             disabled={!canSend}
             onClick={send}
           >

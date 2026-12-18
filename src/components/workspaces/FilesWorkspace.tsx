@@ -192,8 +192,8 @@ export function FilesWorkspace({
         actions={
           <div className="view-toggle">
             <Button variant="secondary" size="sm" onClick={() => setCreateOpen(true)}><FolderPlus size={15} /> New folder</Button>
-            <IconButton label="List view" tooltip="List view" active={viewMode === 'list'} onClick={() => setViewMode('list')}><LayoutList size={17} /></IconButton>
-            <IconButton label="Grid view" tooltip="Grid view" active={viewMode === 'grid'} onClick={() => setViewMode('grid')}><LayoutGrid size={17} /></IconButton>
+            <IconButton label="List view" active={viewMode === 'list'} onClick={() => setViewMode('list')}><LayoutList size={17} /></IconButton>
+            <IconButton label="Grid view" active={viewMode === 'grid'} onClick={() => setViewMode('grid')}><LayoutGrid size={17} /></IconButton>
           </div>
         }
       />

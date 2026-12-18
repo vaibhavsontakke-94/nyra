@@ -88,7 +88,7 @@ export function MessageItem({
 
         {!message.pending ? (
           <div className="message-actions">
-            <button type="button" className="message-action" onClick={handleCopy} data-tooltip="Copy message" aria-label="Copy message">
+            <button type="button" className="message-action" onClick={handleCopy} aria-label="Copy message">
               {copied ? <Check size={14} /> : <Copy size={14} />}
             </button>
             {!isUser ? (
@@ -97,7 +97,6 @@ export function MessageItem({
                   type="button"
                   className={`message-action ${message.feedback === 'up' ? 'is-selected' : ''}`.trim()}
                   onClick={() => onFeedback('up')}
-                  data-tooltip="Good response"
                   aria-label="Good response"
                 >
                   <ThumbsUp size={14} />
@@ -106,7 +105,6 @@ export function MessageItem({
                   type="button"
                   className={`message-action ${message.feedback === 'down' ? 'is-selected' : ''}`.trim()}
                   onClick={() => onFeedback('down')}
-                  data-tooltip="Bad response"
                   aria-label="Bad response"
                 >
                   <ThumbsDown size={14} />

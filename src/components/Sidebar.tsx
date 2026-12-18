@@ -1,7 +1,4 @@
 import {
-  FileText,
-  FolderClosed,
-  Image as ImageIcon,
   MessageSquare,
   MoreHorizontal,
   Pencil,
@@ -31,13 +28,6 @@ interface SidebarProps {
   onDeleteConversation: (id: string) => void
 }
 
-const navItems: { view: ViewKey; label: string; icon: typeof MessageSquare }[] = [
-  { view: 'chat', label: 'Chat', icon: MessageSquare },
-  { view: 'documents', label: 'Documents', icon: FileText },
-  { view: 'files', label: 'Files', icon: FolderClosed },
-  { view: 'images', label: 'Images', icon: ImageIcon },
-]
-
 export function Sidebar({
   view,
   conversations,
@@ -58,41 +48,37 @@ export function Sidebar({
       {open ? <button type="button" className="sidebar-backdrop" aria-label="Close navigation" onClick={onClose} /> : null}
       <aside className={`sidebar ${open ? 'is-open' : ''}`} aria-hidden={!open}>
         <div className="sidebar-top">
-          <button type="button" className="sidebar-logo" onClick={onNewChat} data-tooltip="New chat">
+          <button type="button" className="sidebar-logo" onClick={onNewChat}>
             <Logo size="md" />
           </button>
-          <IconButton label="Close navigation" tooltip="Close navigation" className="sidebar-close" onClick={onClose}>
+          <IconButton label="Close navigation" className="sidebar-close" onClick={onClose}>
             <X size={18} />
           </IconButton>
         </div>
 
-        <button type="button" className="new-chat-btn" onClick={onNewChat} data-tooltip="New chat">
-          <SquarePen size={17} />
-          <span>New chat</span>
-          <kbd>⇧⌘O</kbd>
-        </button>
-
         <nav className="sidebar-nav" aria-label="Main navigation">
-          {navItems.map((item) => (
-            <button
-              key={item.view}
-              type="button"
-              className={`nav-item ${view === item.view ? 'is-active' : ''}`.trim()}
-              onClick={() => onNavigate(item.view)}
-            >
-              <item.icon size={18} />
-              <span className="nav-label">{item.label}</span>
-            </button>
-          ))}
+          <button
+            type="button"
+            className={`nav-item ${view === 'chat' ? 'is-active' : ''}`.trim()}
+            onClick={() => onNavigate('chat')}
+          >
+            <MessageSquare size={18} />
+            <span className="nav-label">Chat</span>
+          </button>
+          <button type="button" className="nav-item" onClick={onNewChat}>
+            <SquarePen size={18} />
+            <span className="nav-label">New Chat</span>
+            <kbd className="nav-shortcut">⇧⌘O</kbd>
+          </button>
         </nav>
 
         <div className="sidebar-section">
           <div className="sidebar-section-head">
-            <span>Recent</span>
+            <span>History</span>
             <span className="section-count">{conversations.length}</span>
           </div>
           <div className="recent-list">
-            {recent.length === 0 ? <span className="recent-empty">No conversations yet</span> : null}
+            {recent.length === 0 ? <span className="recent-empty">No chat history yet</span> : null}
             {recent.map((conversation) => (
               <div
                 key={conversation.id}

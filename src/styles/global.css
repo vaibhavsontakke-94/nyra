@@ -248,33 +248,7 @@ a {
   opacity: 1;
 }
 
-.new-chat-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 42px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-md);
-  font-weight: 550;
-  transition: background var(--fast) ease, border-color var(--fast) ease, transform var(--fast) ease;
-}
-
-.new-chat-btn:hover {
-  background: var(--surface-2);
-  border-color: var(--border-strong);
-  transform: translateY(-1px);
-}
-
-.new-chat-btn:active {
-  transform: translateY(0);
-}
-
-.new-chat-btn kbd {
+.nav-shortcut {
   margin-left: auto;
   color: var(--text-muted);
   font-family: inherit;
@@ -308,6 +282,10 @@ a {
   min-height: 40px;
   padding: 0 11px;
   font-size: var(--fs-md);
+}
+
+.nav-item:disabled {
+  opacity: 0.4;
 }
 
 .nav-item:hover,
@@ -536,37 +514,6 @@ a {
 .composer-icon:active,
 .send-btn:active {
   transform: scale(0.94);
-}
-
-[data-tooltip] {
-  position: relative;
-}
-
-[data-tooltip]::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 8px);
-  transform: translate(-50%, 4px);
-  z-index: 250;
-  padding: 5px 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface-raised);
-  color: var(--text);
-  font-size: var(--fs-xs);
-  font-weight: 450;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--fast) ease, transform var(--fast) ease;
-  box-shadow: var(--shadow-sm);
-}
-
-[data-tooltip]:hover::after,
-[data-tooltip]:focus-visible::after {
-  opacity: 1;
-  transform: translate(-50%, 0);
 }
 
 .content-area {
